@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Camera, Home, X, Calendar, Users, HelpCircle } from "lucide-react";
+import { Home, X, Calendar, Users, HelpCircle } from "lucide-react";
 import { clsx } from "clsx";
 
 const navigation = [
 	{ name: "Home", href: "/", icon: Home },
-	{ name: "Galleria", href: "/gallery", icon: Camera },
 ];
 
 export default function Navigation() {

@@ -1,7 +1,6 @@
 "use client";
 
 import HeroSection from "@/components/HeroSection";
-// import GallerySection from "@/components/GallerySection";
 import EventsSection from "@/components/EventsSection";
 import RSVPSection from "@/components/RSVPSection";
 import DressCodeSection from "@/components/DressCodeSection";
@@ -44,7 +43,6 @@ const Home = () => {
 	return (
 		<div className="min-h-screen">
 			<HeroSection onOpenMaps={openGoogleMapsWithCurrentLocation} />
-			{/* <GallerySection /> */}
 			<EventsSection />
 			<RSVPSection />
 			<DressCodeSection />
