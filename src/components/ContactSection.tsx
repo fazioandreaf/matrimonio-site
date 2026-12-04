@@ -27,7 +27,7 @@ const ContactSection = () => {
 								</a>
 							</p>
 							<p className="text-base">
-								<strong>Telefono:</strong>
+								<strong>Telefono:</strong>{" "}
 								<a
 									href="tel:+393403093977"
 									className="text-amber-800 hover:text-amber-700 underline transition-colors"

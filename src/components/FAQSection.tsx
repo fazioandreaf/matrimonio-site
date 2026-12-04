@@ -51,7 +51,7 @@ const faqs: FAQ[] = [
 		id: "4",
 		question: "C'è un menu vegetariano/ vegano/celiaco disponibile?",
 		answer:
-			"Sì, abbiamo opzioni per tutte le esigenze alimentari. Quando confermi la tua presenza tramite RSVP, puoi specificare eventuali allergie o preferenze alimentari nel messaggio per gli sposi.",
+			"Sì, abbiamo opzioni per tutte le esigenze alimentari. Quando confermi la tua presenza tramite RSVP, rispondi \"Sì\" alla domanda sulle esigenze alimentari e indica allergie, intolleranze o preferenze nel campo che compare.",
 		icon: <Utensils className="h-5 w-5 text-amber-800" />,
 	},
 ];
