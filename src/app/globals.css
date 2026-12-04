@@ -1,62 +1,124 @@
 @import "tailwindcss";
 
-:root {
-	--background: #ffffff;
-	--foreground: #171717;
+/* Font caricati con next/font in layout.tsx */
+@theme inline {
+	--font-sans: var(--font-sans-loaded), system-ui, sans-serif;
+	--font-serif: var(--font-serif-loaded), Georgia, serif;
+	--font-script: var(--font-script-loaded), cursive;
 }
 
-@theme inline {
-	--color-background: var(--background);
-	--color-foreground: var(--foreground);
-	--font-sans: var(--font-inter);
-	--font-playfair: var(--font-playfair);
+/* Palette del sito originale: menta (teal), testo ambra/marrone, accenti oro */
+@theme {
+	--color-paper: #f0fdfa; /* teal-50 */
+	--color-mint: #ccfbf1; /* teal-100 */
+	--color-ink: #78350f; /* amber-900 */
+	--color-ink-soft: #92400e; /* amber-800 */
+	--color-line: rgb(251 191 36 / 0.3); /* amber-400/30 */
+	--color-primary-soft: #0d9488; /* teal-600 */
+	--color-primary: #115e59; /* teal-800 */
+	--color-primary-hover: #0f766e; /* teal-700 */
+	--color-gold: #f59e0b; /* amber-500 */
+	--color-glow: #fbbf24; /* amber-400 */
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
 }
 
 body {
-	background: var(--background);
-	color: var(--foreground);
-	font-family: var(--font-inter), system-ui, sans-serif;
+	background-color: var(--color-paper);
+	color: var(--color-ink);
+	/* @theme inline non crea --font-sans su :root: serve la variabile di next/font */
+	font-family: var(--font-sans-loaded), system-ui, sans-serif;
 }
 
-.font-playfair {
-	font-family: var(--font-playfair), serif;
+/* Le ancore non finiscono sotto la barra fissa */
+section[id] {
+	scroll-margin-top: 4rem;
 }
 
-.glass-effect {
-	background: rgba(255, 255, 255, 0.7);
-	backdrop-filter: blur(10px);
-	border: 1px solid rgba(255, 255, 255, 0.2);
+@utility card {
+	background-color: rgb(255 255 255 / 0.8);
+	border: 1px solid rgb(251 191 36 / 0.25);
+	border-radius: 0.75rem;
+	box-shadow:
+		0 10px 15px -3px rgb(0 0 0 / 0.08),
+		0 4px 6px -4px rgb(0 0 0 / 0.08);
 }
 
-.animate-fade-in {
-	animation: fadeIn 0.6s ease-in-out;
+/* Sfondo delle sezioni: la sfumatura menta del sito originale */
+@utility bg-garden {
+	background-image: linear-gradient(to bottom right, var(--color-paper), var(--color-mint));
 }
 
-@keyframes fadeIn {
+@utility eyebrow {
+	font-size: 0.75rem;
+	letter-spacing: 0.25em;
+	text-transform: uppercase;
+	color: var(--color-ink-soft);
+}
+
+@utility btn-primary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	border-radius: 0.5rem;
+	background-color: var(--color-primary);
+	padding: 0.85rem 1.75rem;
+	font-weight: 500;
+	color: white;
+	transition: background-color 150ms;
+	&:hover {
+		background-color: var(--color-primary-hover);
+	}
+	&:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 3px;
+	}
+}
+
+@utility btn-outline {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	border-radius: 0.5rem;
+	border: 1px solid var(--color-line);
+	background-color: rgb(255 255 255 / 0.6);
+	padding: 0.7rem 1.35rem;
+	color: var(--color-ink);
+	transition:
+		background-color 150ms,
+		border-color 150ms;
+	&:hover {
+		border-color: var(--color-gold);
+		background-color: white;
+	}
+	&:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 3px;
+	}
+}
+
+@keyframes menu-in {
 	from {
 		opacity: 0;
-		transform: translateY(20px);
+		transform: translateY(-6px);
 	}
 	to {
 		opacity: 1;
-		transform: translateY(0);
+		transform: none;
 	}
 }
 
-.animate-float {
-	animation: float 3s ease-in-out infinite;
-}
-
-@keyframes float {
-	0%,
-	100% {
-		transform: translateY(0px);
-	}
-	50% {
-		transform: translateY(-10px);
-	}
-}
-
+/* Bordo dorato animato delle card dell'hero (come nel sito originale) */
 @property --border-angle {
 	syntax: "<angle>";
 	initial-value: 0deg;
@@ -76,10 +138,6 @@ body {
 		rgb(251 191 36 / 0.3) 24%,
 		rgb(251 191 36 / 0.3) 100%
 	);
-	-webkit-mask:
-		linear-gradient(#fff 0 0) content-box,
-		linear-gradient(#fff 0 0);
-	-webkit-mask-composite: xor;
 	mask:
 		linear-gradient(#fff 0 0) content-box,
 		linear-gradient(#fff 0 0);
@@ -94,6 +152,13 @@ body {
 	}
 }
 
+@media (prefers-reduced-motion: reduce) {
+	.hero-animated-border::before {
+		animation: none;
+	}
+}
+
+/* Badge nascosto: l'informativa reCAPTCHA è nel form RSVP */
 .grecaptcha-badge {
 	visibility: hidden;
 }

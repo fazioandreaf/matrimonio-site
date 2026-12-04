@@ -1,226 +1,90 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
-import { Home, X, Calendar, Users, HelpCircle } from "lucide-react";
-import { clsx } from "clsx";
+import { Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
-const navigation = [
-	{ name: "Home", href: "/", icon: Home },
+const links = [
+	{ href: "#events", label: "Programma" },
+	{ href: "#dresscode", label: "Dress code" },
+	{ href: "#faq", label: "FAQ" },
+	{ href: "#gift", label: "Regalo" },
 ];
 
 export default function Navigation() {
-	const pathname = usePathname();
-	const [isMenuOpen, setIsMenuOpen] = useState(false);
+	const [isOpen, setIsOpen] = useState(false);
 
-	// Blocca lo scroll quando il menu è aperto
 	useEffect(() => {
-		if (isMenuOpen) {
-			document.body.style.overflow = "hidden";
-		} else {
-			document.body.style.overflow = "unset";
-		}
-
-		// Cleanup quando il componente viene smontato
-		return () => {
-			document.body.style.overflow = "unset";
+		if (!isOpen) return;
+		const onKeyDown = (e: KeyboardEvent) => {
+			if (e.key === "Escape") setIsOpen(false);
 		};
-	}, [isMenuOpen]);
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [isOpen]);
 
-	// Aggiungi le animazioni CSS
-	useEffect(() => {
-		const style = document.createElement("style");
-		style.textContent = `
-      @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
-      }
-      @keyframes slideDown {
-        from { 
-          opacity: 0;
-          transform: translateY(-10px);
-        }
-        to { 
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-      html {
-        scroll-behavior: smooth;
-      }
-    `;
-		document.head.appendChild(style);
-
-		return () => {
-			document.head.removeChild(style);
-		};
-	}, []);
-
-	// Funzione per scroll smooth con offset
-	const smoothScrollTo = (elementId: string) => {
-		const element = document.getElementById(elementId);
-		if (element) {
-			const navHeight = 64; // h-16 = 4rem = 64px
-			const elementPosition = element.offsetTop - navHeight;
-
-			window.scrollTo({
-				top: elementPosition,
-				behavior: "smooth",
-			});
-		}
-	};
+	const close = () => setIsOpen(false);
 
 	return (
-		<nav className="fixed top-0 left-0 right-0 z-50 bg-teal-50/95 backdrop-blur-lg border-b border-amber-400/30 transition-all duration-300">
-			<div className="max-w-6xl mx-auto px-4">
-				<div className="flex items-center justify-center h-16">
-					<Link href="/" className="flex items-center space-x-2">
-						<span className="font-playfair text-2xl font-bold text-amber-800">
-							Andrea & Giuliana
-						</span>
-					</Link>
+		<header className="fixed inset-x-0 top-0 z-50 border-b border-line/70 bg-paper/90 backdrop-blur-md">
+			<nav
+				className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4"
+				aria-label="Sezioni del sito"
+			>
+				<a href="#home" className="whitespace-nowrap font-script text-3xl text-ink" onClick={close}>
+					Andrea &amp; Giuliana
+				</a>
 
-					{/* 					<div className="hidden md:flex items-center space-x-8">
-						{navigation.map((item) => {
-							const isActive = pathname === item.href;
-							return (
-								<Link
-									key={item.name}
-									href={item.href}
-									className={clsx(
-										"flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors",
-										isActive
-											? "bg-teal-700 text-amber-400"
-											: "text-amber-300 hover:text-amber-400 hover:bg-teal-700/50"
-									)}
+				<ul className="hidden items-center gap-7 whitespace-nowrap text-sm text-ink-soft lg:flex">
+					{links.map(({ href, label }) => (
+						<li key={href}>
+							<a href={href} className="transition-colors hover:text-ink">
+								{label}
+							</a>
+						</li>
+					))}
+					<li>
+						<a href="#rsvp" className="btn-primary px-5 py-2 text-sm">
+							Conferma la presenza
+						</a>
+					</li>
+				</ul>
+
+				<button
+					type="button"
+					className="-mr-2 rounded-full p-2 text-ink lg:hidden"
+					aria-expanded={isOpen}
+					aria-controls="mobile-menu"
+					aria-label={isOpen ? "Chiudi il menu" : "Apri il menu"}
+					onClick={() => setIsOpen((open) => !open)}
+				>
+					{isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+				</button>
+			</nav>
+
+			{isOpen && (
+				<div
+					id="mobile-menu"
+					className="border-t border-line bg-paper px-4 pb-5 shadow-lg lg:hidden"
+					style={{ animation: "menu-in 0.2s ease-out" }}
+				>
+					<ul className="flex flex-col py-2">
+						{links.map(({ href, label }) => (
+							<li key={href}>
+								<a
+									href={href}
+									onClick={close}
+									className="block border-b border-line/60 py-3.5 font-serif text-2xl text-ink"
 								>
-									<item.icon className="h-4 w-4" />
-									<span>{item.name}</span>
-								</Link>
-							);
-						})}
-					</div> */}
-
-					{/* 					<div className="md:hidden">
-						<button
-							onClick={() => setIsMenuOpen(!isMenuOpen)}
-							className="p-2 rounded-md text-amber-300 hover:text-amber-400 hover:bg-teal-700/50 transition-all duration-200 ease-in-out"
-						>
-							<div className="transition-transform duration-200 ease-in-out">
-								{isMenuOpen ? (
-									<X className="h-6 w-6" />
-								) : (
-									<svg
-										className="h-6 w-6"
-										fill="none"
-										viewBox="0 0 24 24"
-										stroke="currentColor"
-									>
-										<path
-											strokeLinecap="round"
-											strokeLinejoin="round"
-											strokeWidth={2}
-											d="M4 6h16M4 12h16M4 18h16"
-										/>
-									</svg>
-								)}
-							</div>
-						</button>
-					</div> */}
+									{label}
+								</a>
+							</li>
+						))}
+					</ul>
+					<a href="#rsvp" onClick={close} className="btn-primary mt-3 w-full">
+						Conferma la presenza
+					</a>
 				</div>
-
-				{/* Mobile menu overlay */}
-				{isMenuOpen && (
-					<div
-						className="md:hidden fixed inset-0 top-16 bg-black/20 backdrop-blur-sm transition-opacity duration-300 ease-in-out"
-						style={{
-							animation: "fadeIn 0.3s ease-in-out",
-						}}
-					>
-						<div
-							className="bg-teal-50/95 backdrop-blur-lg border-t border-amber-400/30 shadow-lg transition-transform duration-300 ease-in-out"
-							style={{
-								animation: "slideDown 0.3s ease-in-out",
-							}}
-						>
-							<div className="px-4 py-4 space-y-2">
-								{navigation.map((item) => {
-									const isActive = pathname === item.href;
-									return (
-										<Link
-											key={item.name}
-											href={item.href}
-											onClick={() => setIsMenuOpen(false)}
-											className={clsx(
-												"flex items-center space-x-3 px-4 py-3 rounded-lg text-base font-medium transition-colors",
-												isActive
-													? "bg-teal-100 text-amber-800"
-													: "text-amber-900 hover:text-amber-800 hover:bg-teal-50"
-											)}
-										>
-											<item.icon className="h-5 w-5" />
-											<span>{item.name}</span>
-										</Link>
-									);
-								})}
-
-								{/* Sezioni della homepage */}
-								{pathname === "/" && (
-									<>
-										<div className="border-t border-amber-400/30 my-2"></div>
-										<div className="px-2 py-1">
-											<p className="text-xs font-semibold text-amber-400 uppercase tracking-wide">
-												Sezioni
-											</p>
-										</div>
-										<button
-											onClick={() => {
-												setIsMenuOpen(false);
-												setTimeout(() => smoothScrollTo("events"), 100);
-											}}
-											className="flex items-center space-x-3 px-4 py-3 rounded-lg text-base font-medium text-amber-900 hover:text-amber-800 hover:bg-teal-50 transition-colors w-full text-left"
-										>
-											<Calendar className="h-5 w-5" />
-											<span>Programma</span>
-										</button>
-										<button
-											onClick={() => {
-												setIsMenuOpen(false);
-												setTimeout(() => smoothScrollTo("dresscode"), 100);
-											}}
-											className="flex items-center space-x-3 px-4 py-3 rounded-lg text-base font-medium text-amber-900 hover:text-amber-800 hover:bg-teal-50 transition-colors w-full text-left"
-										>
-											<Users className="h-5 w-5" />
-											<span>Dress Code</span>
-										</button>
-										<button
-											onClick={() => {
-												setIsMenuOpen(false);
-												setTimeout(() => smoothScrollTo("rsvp"), 100);
-											}}
-											className="flex items-center space-x-3 px-4 py-3 rounded-lg text-base font-medium text-amber-900 hover:text-amber-800 hover:bg-teal-50 transition-colors w-full text-left"
-										>
-											<Users className="h-5 w-5" />
-											<span>RSVP</span>
-										</button>
-										<button
-											onClick={() => {
-												setIsMenuOpen(false);
-												setTimeout(() => smoothScrollTo("faq"), 100);
-											}}
-											className="flex items-center space-x-3 px-4 py-3 rounded-lg text-base font-medium text-amber-900 hover:text-amber-800 hover:bg-teal-50 transition-colors w-full text-left"
-										>
-											<HelpCircle className="h-5 w-5" />
-											<span>FAQ</span>
-										</button>
-									</>
-								)}
-							</div>
-						</div>
-					</div>
-				)}
-			</div>
-		</nav>
+			)}
+		</header>
 	);
 }

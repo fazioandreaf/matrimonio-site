@@ -1,56 +1,37 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { ArrowUp } from "lucide-react";
+import { useEffect, useState } from "react";
 
 const ScrollToTop = () => {
 	const [isVisible, setIsVisible] = useState(false);
 
 	useEffect(() => {
-		// Osserva quando la HeroSection esce dalla viewport
-		const heroSection = document.querySelector("section");
-		
-		if (!heroSection) return;
+		const hero = document.getElementById("home");
+		if (!hero) return;
 
-		const observer = new IntersectionObserver(
-			([entry]) => {
-				// Mostra il bottone quando la HeroSection non è più visibile
-				setIsVisible(!entry.isIntersecting);
-			},
-			{
-				threshold: 0,
-				rootMargin: "0px",
-			}
+		// Il bottone compare quando l'hero esce dallo schermo
+		const observer = new IntersectionObserver(([entry]) =>
+			setIsVisible(!entry.isIntersecting)
 		);
-
-		observer.observe(heroSection);
-
-		return () => {
-			if (heroSection) {
-				observer.unobserve(heroSection);
-			}
-		};
+		observer.observe(hero);
+		return () => observer.disconnect();
 	}, []);
 
-	const scrollToTop = () => {
-		window.scrollTo({
-			top: 0,
-			behavior: "smooth",
-		});
-	};
-
 	return (
-		<button
-			onClick={scrollToTop}
-			className={`fixed bottom-8 right-8 z-50 bg-amber-400/30 backdrop-blur-md hover:bg-amber-400/50 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 border border-amber-400/40 ${
-				isVisible
-					? "opacity-100 translate-y-0"
-					: "opacity-0 translate-y-16 pointer-events-none"
-			}`}
+		<a
+			href="#home"
 			aria-label="Torna su"
+			tabIndex={isVisible ? 0 : -1}
+			aria-hidden={!isVisible}
+			className={`fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-white shadow-lg transition-all duration-300 hover:bg-primary-hover ${
+				isVisible
+					? "translate-y-0 opacity-100"
+					: "pointer-events-none translate-y-6 opacity-0"
+			}`}
 		>
-			<ArrowUp className="w-6 h-6" />
-		</button>
+			<ArrowUp className="h-5 w-5" aria-hidden="true" />
+		</a>
 	);
 };
 
