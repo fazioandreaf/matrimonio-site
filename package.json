@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "build": "prisma generate && next build --turbopack",
+    "postinstall": "prisma generate",
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
@@ -19,7 +20,8 @@
     "@fortawesome/react-fontawesome": "^3.1.1",
     "@google-recaptcha/react": "^2.4.0",
     "@headlessui/react": "^2.2.9",
-    "@prisma/client": "^6.17.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "clsx": "^2.1.1",
     "dotenv": "^17.3.1",
     "lucide-react": "^0.545.0",
@@ -43,6 +45,7 @@
   },
   "overrides": {
     "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0"
+    "@types/react-dom": "19.3.0",
+    "effect": "^3.22.1"
   }
 }
