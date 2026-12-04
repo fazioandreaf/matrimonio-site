@@ -15,7 +15,7 @@ const events: Event[] = [
 	{
 		id: 1,
 		title: "Cerimonia",
-		time: "17:30",
+		time: "18:00",
 		location: "Borgata Baldazza",
 		description: "Trovate il vostro posto a sedere nel bosco",
 	},
