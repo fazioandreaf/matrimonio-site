@@ -1,103 +1,63 @@
-"use client";
+import { Clock, MapPin } from "lucide-react";
+import { WEDDING } from "@/lib/wedding";
+import { SectionHeading } from "./SectionHeading";
 
-import { Calendar, Clock, MapPin } from "lucide-react";
-
-interface Event {
-	id: number;
-	title: string;
-	time: string;
-	location: string;
-	description: string;
-}
-
-// Dati per gli eventi
-const events: Event[] = [
+const events = [
 	{
-		id: 1,
-		title: "Cerimonia",
 		time: "17:30",
-		location: "Borgata Baldazza",
+		title: "Cerimonia",
 		description: "Trovate il vostro posto a sedere nel bosco",
 	},
 	{
-		id: 2,
-		title: "Aperitivo",
 		time: "18:30",
-		location: "Borgata Baldazza",
+		title: "Aperitivo",
 		description: "Un momento di convivialità, brindisi e foto",
 	},
 	{
-		id: 3,
-		title: "Cena",
 		time: "20:00",
-		location: "Borgata Baldazza",
+		title: "Cena",
 		description: "Cena immersa nel bosco sotto le luci",
 	},
 ];
 
-const EventsSection = () => {
-	return (
-		<section
-			className="py-16 px-4 bg-gradient-to-br from-teal-50 to-teal-100"
-			id="events"
-		>
-			<div className="max-w-4xl mx-auto">
-				<div className="text-center mb-12">
-					<Calendar className="mx-auto h-12 w-12 text-amber-800 mb-4" />
-					<h2 className="font-playfair text-3xl font-bold text-amber-900 mb-4">
-						Programma della Giornata
-					</h2>
-				</div>
+// Una card per momento della giornata, come nel sito originale
+const EventsSection = () => (
+	<section id="events" className="bg-garden px-4 py-20 md:py-28">
+		<div className="mx-auto max-w-4xl">
+			<SectionHeading eyebrow={WEDDING.dateLong} title="Programma" />
 
-				<div className="space-y-8">
-					{events.map(
-						({ id, title, time, location, description }, index) => (
-							<div
-								key={id}
-								className="bg-white/80 backdrop-blur-sm rounded-lg shadow-lg overflow-hidden border border-amber-400/20"
+			<ol className="space-y-6 md:space-y-8">
+				{events.map(({ time, title, description }, index) => (
+					<li key={title} className="card p-6">
+						<div className="flex items-center gap-3">
+							<span
+								className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-glow/40 bg-glow/20 text-sm font-bold text-gold md:h-12 md:w-12 md:text-lg"
+								aria-hidden="true"
 							>
-								<div className="p-6">
-									<div className="flex items-start justify-between mb-4">
-										<div className="flex items-center space-x-3">
-											<div className="bg-amber-400/20 border border-amber-400/40 rounded-full w-10 h-10 md:w-12 md:h-12 flex items-center justify-center flex-shrink-0">
-												<span className="text-amber-400 font-bold text-sm md:text-lg">
-													{index + 1}
-												</span>
-											</div>
-											<div>
-												<h3 className="font-playfair text-2xl font-semibold text-amber-900">
-													{title}
-												</h3>
-											</div>
-										</div>
-									</div>
+								{index + 1}
+							</span>
+							<h3 className="font-serif text-2xl font-medium text-ink md:text-3xl">
+								{title}
+							</h3>
+						</div>
 
-									<div className="mb-4">
-									<p className="text-amber-800">{description}</p>
+						<p className="mt-4 text-ink-soft">{description}</p>
 
-									</div>
-
-									<div className="grid md:grid-cols-3 gap-4">
-										<div className="flex items-center space-x-2 text-amber-800">
-											<Clock className="h-5 w-5 text-amber-800" />
-											<span>
-												{time}
-											</span>
-										</div>
-
-										<div className="flex items-center space-x-2 text-amber-800">
-											<MapPin className="h-5 w-5 text-amber-800" />
-											<span>{location}</span>
-										</div>
-									</div>
-								</div>
-							</div>
-						)
-					)}
-				</div>
-			</div>
-		</section>
-	);
-};
+						<div className="mt-4 grid gap-3 text-ink-soft sm:grid-cols-3">
+							<p className="flex items-center gap-2">
+								<Clock className="h-5 w-5 shrink-0" aria-hidden="true" />
+								<time>{time}</time>
+							</p>
+							<p className="flex items-center gap-2">
+								<MapPin className="h-5 w-5 shrink-0" aria-hidden="true" />
+								{WEDDING.venue}
+							</p>
+						</div>
+					</li>
+				))}
+			</ol>
+		</div>
+	</section>
+);
 
 export default EventsSection;
