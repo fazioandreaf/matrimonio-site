@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import {
-	Camera,
 	Home,
 	X,
 	Calendar,
@@ -16,7 +15,6 @@ import { clsx } from "clsx";
 
 const navigation = [
 	{ name: "Home", href: "/", icon: Home },
-	{ name: "Galleria", href: "/gallery", icon: Camera },
 ];
 
 export default function Navigation() {

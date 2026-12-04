@@ -18,6 +18,12 @@ const playfair = Allura({
 export const metadata: Metadata = {
 	title: "Andrea & Giuliana",
 	description: "Condividi con noi i momenti più belli del nostro matrimonio",
+	robots: {
+		index: false,
+		follow: false,
+		nocache: true,
+		googleBot: { index: false, follow: false, noimageindex: true },
+	},
 };
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => {
