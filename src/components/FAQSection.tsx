@@ -28,7 +28,7 @@ const faqs: FAQ[] = [
 		id: "1",
 		question: "A che ora inizia la cerimonia?",
 		answer:
-			"La cerimonia civile inizierà alle 18:00 presso Borgata Baldazza. Ti consigliamo di arrivare con almeno 15 minuti di anticipo per trovare posto e goderti l'atmosfera.",
+			"La cerimonia civile inizierà alle 17:30 presso Borgata Baldazza. Ti consigliamo di arrivare con almeno 15 minuti di anticipo per trovare posto e goderti l'atmosfera.",
 		icon: <Clock className="h-5 w-5 text-amber-800" />,
 	},
 	{

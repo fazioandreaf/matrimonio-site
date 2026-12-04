@@ -7,16 +7,16 @@ X-WR-CALNAME:Matrimonio - 13 Giugno 2027
 X-WR-TIMEZONE:Europe/Rome
 BEGIN:VEVENT
 UID:andreagiulianamatrimonio13giugno@borgatabaldazza.it
-DTSTAMP:20261204T000000Z
-DTSTART;TZID=Europe/Rome:20270613T180000
+DTSTAMP:20261204T203000Z
+DTSTART;TZID=Europe/Rome:20270613T173000
 DTEND;TZID=Europe/Rome:20270614T000000
 SUMMARY:Matrimonio - Borgata Baldazza
-DESCRIPTION:Il nostro matrimonio si terrà presso Borgata Baldazza\n\nProgramma:\n18:00 - Cerimonia\n18:30 - Aperitivo\n20:00 - Cena\n\nDress Code: Elegante ma Comodo\n\nNon vediamo l'ora di condividere con voi questo momento speciale!
+DESCRIPTION:Il nostro matrimonio si terrà presso Borgata Baldazza\n\nProgramma:\n17:30 - Cerimonia\n18:30 - Aperitivo\n20:00 - Cena\n\nDress Code: Elegante ma Comodo\n\nNon vediamo l'ora di condividere con voi questo momento speciale!
 LOCATION:Borgata Baldazza, Contrada Baldazza SNC, 95015 Linguaglossa CT
 GEO:37.8151;15.1371
 ORGANIZER;CN=Gli Sposi:MAILTO:fazioandrea.f@gmail.com
 STATUS:CONFIRMED
-SEQUENCE:1
+SEQUENCE:2
 PRIORITY:5
 CLASS:PUBLIC
 CATEGORIES:Matrimonio,Festa
