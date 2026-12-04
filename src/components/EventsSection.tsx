@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Clock, MapPin, Users, Gift } from "lucide-react";
+import { Calendar, Clock, MapPin } from "lucide-react";
 
 interface Event {
 	id: number;

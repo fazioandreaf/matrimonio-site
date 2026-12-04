@@ -1,6 +1,6 @@
 "use client";
 
-import { Shirt, TreePine, Sun, Sparkles, Check } from "lucide-react";
+import { Shirt, TreePine, Sun, Check } from "lucide-react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPersonDress, faPerson } from "@fortawesome/free-solid-svg-icons";
 
