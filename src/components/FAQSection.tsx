@@ -5,9 +5,7 @@ import {
 	Heart,
 	ChevronDown,
 	ChevronUp,
-	Info,
 	Clock,
-	MapPin,
 	Car,
 	Users,
 	Utensils

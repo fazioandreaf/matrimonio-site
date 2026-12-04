@@ -3,15 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import {
-	Camera,
-	Home,
-	X,
-	Calendar,
-	MapPin,
-	Users,
-	HelpCircle,
-} from "lucide-react";
+import { Camera, Home, X, Calendar, Users, HelpCircle } from "lucide-react";
 import { clsx } from "clsx";
 
 const navigation = [
