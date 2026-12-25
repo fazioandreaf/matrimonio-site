@@ -1,9 +1,10 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const links = [
+const sections = [
 	{ href: "#events", label: "Programma" },
 	{ href: "#dresscode", label: "Dress code" },
 	{ href: "#faq", label: "FAQ" },
@@ -12,6 +13,12 @@ const links = [
 
 export default function Navigation() {
 	const [isOpen, setIsOpen] = useState(false);
+	// In home le ancore scorrono la pagina; dalle altre pagine riportano alla home
+	const home = usePathname() === "/" ? "" : "/";
+	const links = [
+		...sections.map(({ href, label }) => ({ href: `${home}${href}`, label })),
+		{ href: "/galleria", label: "Foto" },
+	];
 
 	useEffect(() => {
 		if (!isOpen) return;
@@ -30,7 +37,11 @@ export default function Navigation() {
 				className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4"
 				aria-label="Sezioni del sito"
 			>
-				<a href="#home" className="whitespace-nowrap font-script text-3xl text-ink" onClick={close}>
+				<a
+					href={`${home}#home`}
+					className="whitespace-nowrap font-script text-3xl text-ink"
+					onClick={close}
+				>
 					Andrea &amp; Giuliana
 				</a>
 
@@ -43,7 +54,7 @@ export default function Navigation() {
 						</li>
 					))}
 					<li>
-						<a href="#rsvp" className="btn-primary px-5 py-2 text-sm">
+						<a href={`${home}#rsvp`} className="btn-primary px-5 py-2 text-sm">
 							Conferma la presenza
 						</a>
 					</li>
@@ -80,7 +91,11 @@ export default function Navigation() {
 							</li>
 						))}
 					</ul>
-					<a href="#rsvp" onClick={close} className="btn-primary mt-3 w-full">
+					<a
+						href={`${home}#rsvp`}
+						onClick={close}
+						className="btn-primary mt-3 w-full"
+					>
 						Conferma la presenza
 					</a>
 				</div>

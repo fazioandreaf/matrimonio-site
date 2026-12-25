@@ -21,14 +21,20 @@ interface SectionHeadingProps {
 	eyebrow?: string;
 	title: string;
 	intro?: string;
+	as?: "h1" | "h2"; // h1 per le pagine a sé, come la galleria
 }
 
-export const SectionHeading = ({ eyebrow, title, intro }: SectionHeadingProps) => (
+export const SectionHeading = ({
+	eyebrow,
+	title,
+	intro,
+	as: Heading = "h2",
+}: SectionHeadingProps) => (
 	<header className="mb-10 text-center md:mb-14">
 		{eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
-		<h2 className="font-serif text-4xl font-medium text-ink md:text-5xl">
+		<Heading className="font-serif text-4xl font-medium text-ink md:text-5xl">
 			{title}
-		</h2>
+		</Heading>
 		<Ornament className="mt-4" />
 		{intro && (
 			<p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">

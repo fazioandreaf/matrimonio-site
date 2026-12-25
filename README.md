@@ -1,14 +1,14 @@
 # 💒 Andrea & Giuliana
 
-Un sito web elegante per condividere i momenti speciali del matrimonio, con funzionalità di upload e visualizzazione delle foto tramite Cloudflare Images.
+Un sito web elegante per condividere i momenti speciali del matrimonio, con una galleria privata dove gli invitati caricano e guardano le foto (salvate a qualità originale su Cloudflare R2).
 
 ## 🚀 Funzionalità
 
 - **Homepage elegante** con informazioni sul matrimonio
-- **Galleria foto** con upload drag & drop
+- **Galleria foto privata** (`/galleria`): gli invitati entrano con un codice, caricano le foto a qualità originale e scaricano quelle degli altri
 - **Programma eventi** dettagliato
 - **Design responsive** ottimizzato per mobile e desktop
-- **Upload sicuro** su Cloudflare Images
+- **Upload diretto** su Cloudflare R2 con URL firmati
 - **Deploy automatico** su Vercel
 
 ## 🛠️ Tecnologie Utilizzate
@@ -16,7 +16,8 @@ Un sito web elegante per condividere i momenti speciali del matrimonio, con funz
 - **Next.js 15** - Framework React con App Router
 - **TypeScript** - Tipizzazione statica
 - **Tailwind CSS** - Styling utility-first
-- **Cloudflare Images** - Hosting e ottimizzazione immagini
+- **Cloudflare R2** - Archivio delle foto della galleria
+- **Prisma Postgres** - RSVP ed elenco delle foto
 - **Vercel** - Deploy e hosting
 - **Lucide React** - Icone moderne
 
@@ -38,34 +39,24 @@ Un sito web elegante per condividere i momenti speciali del matrimonio, con funz
    cp env.example .env.local
    ```
    
-   Aggiungi le tue credenziali Cloudflare:
-   ```env
-   CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
-   CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
-   ```
+   Compila le variabili: database, Resend, reCAPTCHA e quelle della galleria.
 
-## 🔧 Configurazione Cloudflare
+## 📷 Galleria foto
 
-1. **Crea un account Cloudflare** (se non ce l'hai già)
-2. **Vai su Cloudflare Images** nel dashboard
-3. **Ottieni il tuo Account ID** dalle impostazioni
-4. **Crea un API Token** con permessi per Images:
-   - Account: Cloudflare Images:Edit
-   - Zone Resources: Include All zones
+Configurazione (bucket R2, CORS, variabili su Vercel, tabella nel database, link per il QR code): vedi [docs/galleria.md](docs/galleria.md).
 
 ## 🚀 Deploy su Vercel
 
 1. **Connetti il repository a Vercel**
 2. **Aggiungi le variabili d'ambiente** in Vercel:
-   - `CLOUDFLARE_ACCOUNT_ID`
-   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`
+   - `GALLERY_CODE` e `ADMIN_PASSWORD`
 3. **Deploy automatico** ad ogni push
 
 ## 📱 Pagine del Sito
 
 - **/** - Homepage con informazioni principali
-- **/gallery** - Galleria foto con upload
-- **/events** - Programma dettagliato degli eventi
+- **/galleria** - Galleria foto privata (con codice)
 
 ## 🎨 Personalizzazione
 
@@ -87,9 +78,10 @@ Modifica il file `tailwind.config.js` per cambiare la palette colori.
 
 ## 🔒 Sicurezza
 
-- Le immagini vengono caricate direttamente su Cloudflare
-- Validazione lato server per tipo e dimensione file
-- Rate limiting per prevenire abusi
+- Galleria accessibile solo con il codice degli invitati; bucket R2 privato
+- Le foto vanno dal browser direttamente su R2 con URL firmati che fissano tipo e dimensione del file
+- Dopo l'upload il server controlla dimensione e primi byte: solo le immagini vere diventano visibili
+- Limiti per dispositivo e per l'intera galleria; gli sposi possono nascondere o eliminare qualsiasi foto
 - HTTPS forzato su Vercel
 
 ## 📊 Performance
@@ -101,10 +93,10 @@ Modifica il file `tailwind.config.js` per cambiare la palette colori.
 
 ## 🐛 Troubleshooting
 
-### Errore di upload
-- Verifica che le variabili d'ambiente siano corrette
-- Controlla che il token Cloudflare abbia i permessi giusti
-- Assicurati che il file sia un'immagine valida (< 10MB)
+### Errore di upload nella galleria
+- Verifica le variabili `R2_*`, `CLOUDFLARE_ACCOUNT_ID` e `GALLERY_CODE` su Vercel
+- Controlla la regola CORS del bucket (dominio del sito e header ammessi)
+- Formati accettati: JPEG, HEIC, PNG e WebP fino a 30 MB
 
 ### Problemi di deploy
 - Verifica che tutte le dipendenze siano installate

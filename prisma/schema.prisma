@@ -25,3 +25,31 @@ model RSVP {
 
   @@map("rsvp")
 }
+
+// Foto caricate dagli invitati. I file stanno su R2 (bucket privato):
+// qui ci sono le chiavi dei tre oggetti e chi li ha caricati.
+enum PhotoStatus {
+  PENDING // URL di upload rilasciati, file non ancora controllati
+  VISIBLE
+  HIDDEN // nascosta dagli sposi
+}
+
+model Photo {
+  id           String      @id @default(cuid())
+  originalKey  String      @unique // file originale, intatto
+  previewKey   String      @unique // JPEG ~2048 px per sfogliare
+  thumbKey     String      @unique // JPEG ~480 px per la griglia
+  originalName String
+  contentType  String
+  size         Int // byte dell'originale
+  width        Int
+  height       Int
+  uploaderName String
+  deviceId     String // cookie casuale del dispositivo, per limiti e "elimina le mie"
+  status       PhotoStatus @default(PENDING)
+  createdAt    DateTime    @default(now())
+
+  @@index([status, createdAt])
+  @@index([deviceId])
+  @@map("photo")
+}
