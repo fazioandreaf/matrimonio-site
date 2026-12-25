@@ -50,6 +50,10 @@ const saveName = (name: string) => {
 const inputClass =
 	"w-full rounded-lg border border-line bg-white/80 px-4 py-3 text-ink placeholder:text-ink-soft/60 transition focus:border-primary-soft focus:outline-none focus:ring-2 focus:ring-primary-soft/30";
 
+// Una foto caricata resta nell'elenco giusto il tempo di vedere la spunta:
+// subito dopo compare nella galleria qui sotto
+const DONE_VISIBLE_MS = 1500;
+
 const statusLabel: Record<Status, string> = {
 	waiting: "In attesa",
 	preparing: "Preparo la foto…",
@@ -68,6 +72,8 @@ export default function Uploader({
 	const [editingName, setEditingName] = useState(false);
 	const [nameDraft, setNameDraft] = useState("");
 	const [queue, setQueue] = useState<QueueItem[]>([]);
+	// Foto di questo giro già caricate e tolte dall'elenco
+	const [doneRemoved, setDoneRemoved] = useState(0);
 	const [dragOver, setDragOver] = useState(false);
 
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -75,6 +81,7 @@ export default function Uploader({
 	const runningRef = useRef(false);
 	const nameRef = useRef("");
 	const onUploadedRef = useRef(onUploaded);
+	const timersRef = useRef(new Set<ReturnType<typeof setTimeout>>());
 
 	useEffect(() => {
 		nameRef.current = name ?? "";
@@ -96,6 +103,17 @@ export default function Uploader({
 		[commit]
 	);
 
+	const dropDone = useCallback(
+		(id: string) => {
+			const item = queueRef.current.find((i) => i.id === id);
+			if (item?.status !== "done") return;
+			if (item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
+			commit(queueRef.current.filter((i) => i.id !== id));
+			setDoneRemoved((count) => count + 1);
+		},
+		[commit]
+	);
+
 	// Una foto alla volta: con il 4G del ricevimento è la scelta più affidabile
 	const run = useCallback(async () => {
 		if (runningRef.current) return;
@@ -113,6 +131,11 @@ export default function Uploader({
 					});
 					patch(next.id, { status: "done", progress: 1 });
 					onUploadedRef.current(photo);
+					const timer = setTimeout(() => {
+						timersRef.current.delete(timer);
+						dropDone(next.id);
+					}, DONE_VISIBLE_MS);
+					timersRef.current.add(timer);
 				} catch (error) {
 					patch(next.id, {
 						status: "error",
@@ -126,7 +149,7 @@ export default function Uploader({
 		} finally {
 			runningRef.current = false;
 		}
-	}, [patch]);
+	}, [patch, dropDone]);
 
 	const addFiles = (files: FileList | null) => {
 		if (!files?.length) return;
@@ -136,7 +159,24 @@ export default function Uploader({
 			status: "waiting" as const,
 			progress: 0,
 		}));
-		commit([...queueRef.current, ...added]);
+		const idle = !queueRef.current.some((item) =>
+			["waiting", "preparing", "uploading"].includes(item.status)
+		);
+		let current = queueRef.current;
+		if (idle) {
+			// Nuovo giro: si riparte da zero con il conteggio
+			timersRef.current.forEach(clearTimeout);
+			timersRef.current.clear();
+			current.forEach(
+				(item) =>
+					item.status === "done" &&
+					item.thumbUrl &&
+					URL.revokeObjectURL(item.thumbUrl)
+			);
+			current = current.filter((item) => item.status !== "done");
+			setDoneRemoved(0);
+		}
+		commit([...current, ...added]);
 		void run();
 	};
 
@@ -151,18 +191,13 @@ export default function Uploader({
 		commit(queueRef.current.filter((i) => i.id !== id));
 	};
 
-	const clearFinished = () => {
-		queueRef.current
-			.filter((item) => item.status === "done" && item.thumbUrl)
-			.forEach((item) => URL.revokeObjectURL(item.thumbUrl!));
-		commit(queueRef.current.filter((item) => item.status !== "done"));
-	};
-
 	const busy = queue.some((item) =>
 		["waiting", "preparing", "uploading"].includes(item.status)
 	);
-	const doneCount = queue.filter((item) => item.status === "done").length;
+	const doneCount =
+		doneRemoved + queue.filter((item) => item.status === "done").length;
 	const errorCount = queue.filter((item) => item.status === "error").length;
+	const totalCount = doneRemoved + queue.length;
 
 	// Avvisa se si chiude la pagina con foto ancora da caricare
 	useEffect(() => {
@@ -172,13 +207,15 @@ export default function Uploader({
 		return () => window.removeEventListener("beforeunload", warn);
 	}, [busy]);
 
-	useEffect(
-		() => () =>
+	useEffect(() => {
+		const timers = timersRef.current;
+		return () => {
+			timers.forEach(clearTimeout);
 			queueRef.current.forEach(
 				(item) => item.thumbUrl && URL.revokeObjectURL(item.thumbUrl)
-			),
-		[]
-	);
+			);
+		};
+	}, []);
 
 	const submitName = (event: React.FormEvent) => {
 		event.preventDefault();
@@ -280,24 +317,28 @@ export default function Uploader({
 				</button>
 			</p>
 
-			{queue.length > 0 && (
+			{totalCount > 0 && (
 				<div className="mt-6 text-left">
-					<div className="mb-3 flex items-center justify-between gap-3 text-sm text-ink-soft">
-						<p aria-live="polite">
-							{doneCount} di {queue.length} caricate
-							{errorCount > 0 && ` · ${errorCount} non riuscite`}
+					{!busy && errorCount === 0 ? (
+						<p
+							aria-live="polite"
+							className={`flex items-center justify-center gap-2 text-sm text-ink ${queue.length > 0 ? "mb-3" : ""}`}
+						>
+							<Check className="h-4 w-4 text-primary-soft" aria-hidden="true" />
+							{doneCount === 1
+								? "Fatto: 1 foto caricata"
+								: `Fatto: ${doneCount} foto caricate`}
+						</p>
+					) : (
+						<p aria-live="polite" className="mb-3 text-sm text-ink-soft">
+							{doneCount} di {totalCount} caricate
+							{errorCount > 0 &&
+								(errorCount === 1
+									? " · 1 non riuscita"
+									: ` · ${errorCount} non riuscite`)}
 							{busy && " · non chiudere la pagina"}
 						</p>
-						{doneCount > 0 && (
-							<button
-								type="button"
-								className="underline underline-offset-4"
-								onClick={clearFinished}
-							>
-								Pulisci
-							</button>
-						)}
-					</div>
+					)}
 					<ul className="max-h-80 space-y-2 overflow-y-auto pr-1">
 						{queue.map((item) => (
 							<li

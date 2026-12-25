@@ -1,9 +1,9 @@
 "use client";
 
-import { Loader2, RefreshCw } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { GalleryItem } from "@/lib/galleryShared";
+import { GALLERY_LIMITS, type GalleryItem } from "@/lib/galleryShared";
 import CoupleAccess from "./CoupleAccess";
 import Lightbox from "./Lightbox";
 import Uploader from "./Uploader";
@@ -36,6 +36,18 @@ async function requestPage(cursor: string | null): Promise<PageResult> {
 	}
 }
 
+// "Mostra altre 48 foto", oppure "Mostra le ultime 5 foto" alla fine
+function moreLabel(total: number | null, shown: number) {
+	const left = total === null ? null : total - shown;
+	if (left === null || left <= 0) return "Mostra altre foto";
+	if (left <= GALLERY_LIMITS.pageSize) {
+		return left === 1
+			? "Mostra l'ultima foto"
+			: `Mostra le ultime ${left} foto`;
+	}
+	return `Mostra altre ${GALLERY_LIMITS.pageSize} foto`;
+}
+
 export default function Gallery({ isAdmin }: { isAdmin: boolean }) {
 	const router = useRouter();
 	const [photos, setPhotos] = useState<GalleryItem[]>([]);
@@ -47,7 +59,8 @@ export default function Gallery({ isAdmin }: { isAdmin: boolean }) {
 
 	const loadingRef = useRef(true);
 	const fetchedAtRef = useRef(0);
-	const sentinelRef = useRef<HTMLDivElement>(null);
+	// Pagina da richiedere di nuovo con "Riprova" (null = la prima)
+	const lastCursorRef = useRef<string | null>(null);
 
 	const applyPage = useCallback(
 		(cursor: string | null, result: PageResult) => {
@@ -86,6 +99,7 @@ export default function Gallery({ isAdmin }: { isAdmin: boolean }) {
 		(cursor: string | null) => {
 			if (loadingRef.current) return;
 			loadingRef.current = true;
+			lastCursorRef.current = cursor;
 			setLoading(true);
 			void requestPage(cursor).then((result) => applyPage(cursor, result));
 		},
@@ -116,20 +130,6 @@ export default function Gallery({ isAdmin }: { isAdmin: boolean }) {
 		document.addEventListener("visibilitychange", onVisible);
 		return () => document.removeEventListener("visibilitychange", onVisible);
 	}, [load]);
-
-	// Scorrimento infinito
-	useEffect(() => {
-		const sentinel = sentinelRef.current;
-		if (!sentinel || !nextCursor) return;
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (entries[0].isIntersecting) load(nextCursor);
-			},
-			{ rootMargin: "600px" }
-		);
-		observer.observe(sentinel);
-		return () => observer.disconnect();
-	}, [nextCursor, load]);
 
 	const handleUploaded = useCallback((photo: GalleryItem) => {
 		setPhotos((current) => [
@@ -179,19 +179,9 @@ export default function Gallery({ isAdmin }: { isAdmin: boolean }) {
 			<Uploader onUploaded={handleUploaded} />
 
 			<div>
-				<div className="mb-4 flex items-center justify-between gap-4">
-					<p className="eyebrow">
-						{total === null ? " " : total === 1 ? "1 foto" : `${total} foto`}
-					</p>
-					<button
-						type="button"
-						onClick={() => load(null)}
-						className="inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink"
-					>
-						<RefreshCw className="h-4 w-4" aria-hidden="true" />
-						Aggiorna
-					</button>
-				</div>
+				<p className="eyebrow mb-4">
+					{total === null ? " " : total === 1 ? "1 foto" : `${total} foto`}
+				</p>
 
 				{photos.length === 0 && !loading && !error && (
 					<p className="card p-8 text-center font-serif text-xl text-ink-soft">
@@ -226,9 +216,7 @@ export default function Gallery({ isAdmin }: { isAdmin: boolean }) {
 					))}
 				</ul>
 
-				<div ref={sentinelRef} aria-hidden="true" />
-
-				{loading && (
+				{loading && photos.length === 0 && (
 					<p className="flex items-center justify-center gap-2 py-8 text-ink-soft">
 						<Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
 						Carico le foto…
@@ -243,20 +231,31 @@ export default function Gallery({ isAdmin }: { isAdmin: boolean }) {
 						<button
 							type="button"
 							className="underline underline-offset-4"
-							onClick={() => load(null)}
+							onClick={() => load(lastCursorRef.current)}
 						>
 							Riprova
 						</button>
 					</div>
 				)}
-				{nextCursor && !loading && !error && (
+				{nextCursor && photos.length > 0 && !error && (
 					<div className="mt-8 text-center">
 						<button
 							type="button"
-							className="btn-outline"
+							className="btn-outline disabled:opacity-70"
+							disabled={loading}
 							onClick={() => load(nextCursor)}
 						>
-							Mostra altre foto
+							{loading ? (
+								<>
+									<Loader2
+										className="h-5 w-5 animate-spin"
+										aria-hidden="true"
+									/>
+									Carico le foto…
+								</>
+							) : (
+								moreLabel(total, photos.length)
+							)}
 						</button>
 					</div>
 				)}
