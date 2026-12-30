@@ -1,5 +1,5 @@
 import { Car, ChevronDown, Clock, Shirt, Utensils } from "lucide-react";
-import { MapsButton } from "./MapsButton";
+import { MapsLink } from "./MapsLink";
 import { SectionHeading } from "./SectionHeading";
 
 const faqs = [
@@ -49,9 +49,9 @@ const FAQSection = () => (
 						<div className="px-5 pb-6 pl-14 leading-relaxed text-ink-soft md:px-6 md:pl-15">
 							<p>{answer}</p>
 							{showMaps && (
-								<MapsButton className="mt-3 font-medium text-primary underline underline-offset-4 hover:text-primary-hover">
+								<MapsLink className="mt-3 inline-block font-medium text-primary underline underline-offset-4 hover:text-primary-hover">
 									Apri le indicazioni su Google Maps
-								</MapsButton>
+								</MapsLink>
 							)}
 						</div>
 					</details>
