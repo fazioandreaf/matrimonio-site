@@ -14,7 +14,18 @@ export const WEDDING = {
 };
 
 // Tappa intermedia per far seguire agli ospiti la strada giusta
-export const MAPS_WAYPOINT =
-	"Giap+-+Servizi+e+Gestioni+Zenit+srl,+SS120+km+206.343+dir.+Nord-Ovest,+95015+Linguaglossa+CT";
-export const MAPS_DESTINATION =
-	"Borgata+Baldazza,+Contrada+Baldazza+SNC,+95015+Linguaglossa+CT";
+const MAPS_WAYPOINT =
+	"Giap - Servizi e Gestioni Zenit srl, SS120 km 206.343 dir. Nord-Ovest, 95015 Linguaglossa CT";
+const MAPS_DESTINATION =
+	"Borgata Baldazza, Contrada Baldazza SNC, 95015 Linguaglossa CT";
+
+// Senza "origin" Google Maps parte dalla posizione dell'ospite.
+// https://developers.google.com/maps/documentation/urls/get-started#directions-action
+export const MAPS_URL = `https://www.google.com/maps/dir/?${new URLSearchParams(
+	{
+		api: "1",
+		waypoints: MAPS_WAYPOINT,
+		destination: MAPS_DESTINATION,
+		travelmode: "driving",
+	}
+)}`;

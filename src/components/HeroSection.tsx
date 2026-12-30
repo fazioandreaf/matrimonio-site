@@ -1,7 +1,7 @@
 import { getImageProps } from "next/image";
 import { Calendar, Heart, MapPin } from "lucide-react";
 import { WEDDING } from "@/lib/wedding";
-import { MapsButton } from "./MapsButton";
+import { MapsLink } from "./MapsLink";
 
 const alt =
 	"Illustrazione ad acquerello: un bambino e una volpe su un piccolo pianeta guardano la luna e una rosa";
@@ -86,7 +86,7 @@ const HeroSection = () => {
 						<span className={cardAction}>Salva nel calendario</span>
 					</a>
 
-					<MapsButton className={`${glassCard} cursor-pointer`}>
+					<MapsLink className={glassCard}>
 						<span className={cardTitle}>
 							<MapPin className="h-5 w-5" aria-hidden="true" />
 							Luogo
@@ -97,7 +97,7 @@ const HeroSection = () => {
 							{WEDDING.town}
 						</span>
 						<span className={cardAction}>Apri le indicazioni</span>
-					</MapsButton>
+					</MapsLink>
 
 					<a href="#rsvp" className="btn-primary col-span-2 shadow-xl">
 						<Heart className="h-4 w-4" aria-hidden="true" />
